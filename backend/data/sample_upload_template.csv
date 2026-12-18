@@ -1,0 +1,11 @@
+station_id,station_name,state,district,latitude,longitude,observation_date,observation_time,water_level_mbgl,rainfall_mm
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-16,08:00:00,4.96,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-17,08:00:00,4.91,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-18,08:00:00,4.96,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-19,08:00:00,5.03,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-20,08:00:00,4.89,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-21,08:00:00,4.89,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-22,08:00:00,5.03,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-23,08:00:00,4.96,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-24,08:00:00,4.87,0.0
+MP-BHP-001,Bhopal - Kolar Reservoir Basin DWLR,Madhya Pradesh,Bhopal,23.1812,77.4289,2024-11-25,08:00:00,4.95,0.0

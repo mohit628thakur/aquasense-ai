@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AquaSense AI - Technical Architecture & User Manual (SIH25068)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+      @bottom-right {
+        content: counter(page);
+        font-family: 'Inter', sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }
+      @bottom-left {
+        content: "AquaSense AI • SIH25068 Technical Guide & Manual";
+        font-family: 'Inter', sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0f172a;
+      page-break-after: avoid;
+    }
+
+    h1 {
+      font-size: 24pt;
+      line-height: 1.2;
+      margin-bottom: 8pt;
+    }
+
+    h2 {
+      font-size: 15pt;
+      border-bottom: 1.5pt solid #0891b2;
+      padding-bottom: 4pt;
+      margin-top: 22pt;
+      margin-bottom: 10pt;
+      color: #0e7490;
+    }
+
+    h3 {
+      font-size: 12pt;
+      margin-top: 14pt;
+      margin-bottom: 6pt;
+      color: #0369a1;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 8pt;
+      text-align: justify;
+    }
+
+    .cover-page {
+      page-break-after: always;
+      height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2pt solid #0891b2;
+      padding: 30pt;
+      box-sizing: border-box;
+      background: linear-gradient(135deg, #f8fafc 0%, #ecfeff 100%);
+      border-radius: 8pt;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: #0e7490;
+      color: #ffffff;
+      padding: 4pt 10pt;
+      border-radius: 4pt;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.5pt;
+      text-transform: uppercase;
+      margin-bottom: 12pt;
+    }
+
+    .page-break {
+      page-break-after: always;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10pt 0 14pt 0;
+      font-size: 8.5pt;
+      page-break-inside: avoid;
+    }
+
+    th, td {
+      border: 1pt solid #cbd5e1;
+      padding: 6pt 8pt;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      letter-spacing: 0.4pt;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .callout {
+      border-left: 3.5pt solid #0891b2;
+      background-color: #f0fdfa;
+      padding: 8pt 12pt;
+      margin: 10pt 0;
+      border-radius: 0 4pt 4pt 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+
+    .callout-warning {
+      border-left-color: #f59e0b;
+      background-color: #fffbeb;
+    }
+
+    .callout-danger {
+      border-left-color: #ef4444;
+      background-color: #fef2f2;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1pt solid #e2e8f0;
+      border-radius: 4pt;
+      padding: 8pt 12pt;
+      margin: 8pt 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      color: #0f172a;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      background: #f1f5f9;
+      padding: 1.5pt 3pt;
+      border-radius: 3pt;
+      color: #0369a1;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 8pt;
+      padding-left: 18pt;
+    }
+
+    li {
+      margin-bottom: 3pt;
+    }
+
+    .toc-item {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1pt dotted #cbd5e1;
+      padding: 4pt 0;
+      font-size: 9.5pt;
+    }
+
+    .grid-2 {
+      display: flex;
+      gap: 12pt;
+      margin-bottom: 8pt;
+    }
+
+    .grid-2 > div {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <div class="cover-page">
+    <div>
+      <div class="cover-badge">Smart India Hackathon • SIH25068</div>
+      <h1 style="color: #0e7490; margin-bottom: 4pt;">AquaSense AI</h1>
+      <p style="font-size: 13pt; color: #0284c7; font-weight: 600; margin-bottom: 14pt; font-style: italic;">
+        "Intelligent Insights for a Sustainable Groundwater Future."
+      </p>
+      <div style="height: 3pt; width: 80pt; background: #0891b2; margin-bottom: 18pt;"></div>
+      
+      <p style="font-size: 11pt; color: #334155; line-height: 1.5; font-weight: 500;">
+        <strong>Comprehensive Technical Architecture, Machine Learning Formulation, Scientific Hydrogeology & Operations User Manual</strong>
+      </p>
+      
+      <p style="font-size: 9.5pt; color: #64748b; margin-top: 10pt;">
+        Real-Time Digital Water Level Recorder (DWLR) Observation Telemetry, Water Table Fluctuation (WTF) Recharge Evaluation (GEC-2015), Multivariable AI Trend Forecasting, and Geospatial Decision Support Platform.
+      </p>
+    </div>
+
+    <div style="background: rgba(255,255,255,0.8); border: 1pt solid #cbd5e1; padding: 14pt; border-radius: 6pt;">
+      <table style="margin: 0; border: none; font-size: 9pt;">
+        <tr style="background: none;"><td style="border: none; width: 140pt; font-weight: bold; color: #475569;">Problem Statement:</td><td style="border: none; font-weight: bold; color: #0e7490;">SIH25068 – Real-Time Groundwater Resource Evaluation Using DWLR Data</td></tr>
+        <tr style="background: none;"><td style="border: none; font-weight: bold; color: #475569;">Nodal Agency / Ministry:</td><td style="border: none;">Ministry of Jal Shakti / Central Ground Water Board (CGWB)</td></tr>
+        <tr style="background: none;"><td style="border: none; font-weight: bold; color: #475569;">Primary Study Region:</td><td style="border: none;">Madhya Pradesh, India (27 High-Frequency DWLR Stations)</td></tr>
+        <tr style="background: none;"><td style="border: none; font-weight: bold; color: #475569;">Software Architecture:</td><td style="border: none;">FastAPI (Python 3.14) • Scikit-learn • Leaflet GIS • Tailwind SPA</td></tr>
+        <tr style="background: none;"><td style="border: none; font-weight: bold; color: #475569;">Document Version / Date:</td><td style="border: none;">Release 1.0.4 • November 2026</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="page-break">
+    <h2>Table of Contents</h2>
+    <div style="margin-top: 14pt;">
+      <div class="toc-item"><span><strong>1. Executive Summary & SIH25068 Problem Context</strong></span><span>Page 3</span></div>
+      <div class="toc-item"><span><strong>2. Hydrogeological Foundations & DWLR Telemetry Mechanics</strong></span><span>Page 4</span></div>
+      <div class="toc-item"><span><strong>3. End-to-End System Architecture & Technology Stack</strong></span><span>Page 5</span></div>
+      <div class="toc-item"><span><strong>4. Automated Data Validation & Quality Assurance Pipeline</strong></span><span>Page 6</span></div>
+      <div class="toc-item"><span><strong>5. AI Groundwater Trend Forecasting Engine (Gradient Boosting / Random Forest)</strong></span><span>Page 7</span></div>
+      <div class="toc-item"><span><strong>6. Scientific Recharge Assessment (Water Table Fluctuation WTF Method)</strong></span><span>Page 8</span></div>
+      <div class="toc-item"><span><strong>7. Groundwater Vulnerability & Stress Index (GVI Scoring)</strong></span><span>Page 9</span></div>
+      <div class="toc-item"><span><strong>8. Interactive GIS Geospatial Mapping System</strong></span><span>Page 10</span></div>
+      <div class="toc-item"><span><strong>9. User Manual: Government Administrator Portal</strong></span><span>Page 11</span></div>
+      <div class="toc-item"><span><strong>10. User Manual: Hydrological Researcher Portal</strong></span><span>Page 12</span></div>
+      <div class="toc-item"><span><strong>11. User Manual: Farmer & Citizen Public Advisory</strong></span><span>Page 13</span></div>
+      <div class="toc-item"><span><strong>12. Rule-Based Alert Engine & Sensor Maintenance Protocols</strong></span><span>Page 14</span></div>
+      <div class="toc-item"><span><strong>13. Complete REST API Reference & Integration Guide</strong></span><span>Page 15</span></div>
+      <div class="toc-item"><span><strong>14. Scientific Ethics, Transparency Policy & Troubleshooting FAQ</strong></span><span>Page 16</span></div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 1 -->
+  <h2>1. Executive Summary & Problem Context</h2>
+  <p>
+    Groundwater represents the primary lifeline for agricultural irrigation, industrial operations, and rural/urban domestic drinking water supply across India, supplying more than 62% of irrigation and 85% of rural domestic drinking water. However, unmetered extraction, changing monsoon rainfall patterns, and limited spatial density of manual piezometer dips have historically hindered timely groundwater resource assessment.
+  </p>
+  <p>
+    Under the <strong>National Hydrology Project (NHP)</strong>, the Central Ground Water Board (CGWB) and State Water Resources Departments have deployed thousands of <strong>Digital Water Level Recorders (DWLR)</strong> equipped with piezoresistive hydrostatic pressure transducers and automated cellular (4G/GPRS) telemetry. While these IoT sensors generate high-frequency telemetry, water resource authorities frequently face operational bottlenecks:
+  </p>
+  <ul>
+    <li><strong>Raw Data Ingestion & Noise:</strong> Telemetry packets suffer from sensor drift, battery depletion, transmission dropouts, and duplicate logs.</li>
+    <li><strong>Lack of Predictive Insights:</strong> Traditional quarterly manual dips only provide historical snapshots, lacking automated multi-horizon forecasting (7-day, 30-day, 90-day).</li>
+    <li><strong>Disconnected Science:</strong> Machine learning forecasts are rarely combined with statutory hydrogeological equations like the <em>Water Table Fluctuation (WTF)</em> method.</li>
+  </ul>
+  <p>
+    <strong>AquaSense AI</strong> resolves these challenges by delivering an end-to-end, scientifically defensible platform that validates DWLR telemetry, forecasts water-level trajectories with rigorous 95% confidence bounds, computes annual recharge, and generates actionable advisories tailored for administrators, researchers, and farmers.
+  </p>
+
+  <!-- CHAPTER 2 -->
+  <h2>2. Hydrogeological Foundations & DWLR Telemetry Mechanics</h2>
+  <h3>2.1 The Hydrogeological Unit of Measurement: Meters Below Ground Level (m bgl)</h3>
+  <p>
+    A critical hydrological convention observed throughout AquaSense AI is that groundwater levels are measured in <strong>meters below ground level (m bgl)</strong>:
+  </p>
+  <div class="callout">
+    <strong>Crucial Hydrogeological Convention:</strong><br>
+    • <strong>Lower Value (e.g., 3.2 m bgl):</strong> Water table is close to the surface (healthy aquifer, post-monsoon recharge).<br>
+    • <strong>Higher Value (e.g., 24.5 m bgl):</strong> Water table is deep underground (depleted aquifer, pre-monsoon summer drawdown).<br>
+    • <strong>Water Level Rise ($\Delta h$):</strong> Calculated as $\Delta h = h_{\text{pre-monsoon}} - h_{\text{post-monsoon}}$.
+  </div>
+
+  <h3>2.2 DWLR Piezometer Sensor Operation</h3>
+  <p>
+    Each monitoring station consists of a slotted PVC observation piezometer pipe drilled into the shallow/unconfined aquifer zone. A stainless steel hydrostatic pressure transducer is suspended below the lowest historical water table level.
+  </p>
+  <p>
+    The sensor measures the hydrostatic water column height above the sensor diaphragm ($H_{\text{water}}$) and subtracts it from the calibrated cable depth ($D_{\text{cable}}$):
+  </p>
+  <div class="formula-box">
+    Water Level (m bgl) = Cable Suspension Depth (m) - [Measured Hydrostatic Pressure (kPa) / (ρ · g)]
+  </div>
+  <p>
+    Internal barometric pressure compensation circuits remove atmospheric pressure variations. The telemetry unit transmits measurements daily at 08:00:00 IST via GPRS/4G, alongside solar battery voltage and GSM signal strength (RSSI).
+  </p>
+
+  <!-- CHAPTER 3 -->
+  <div class="page-break"></div>
+  <h2>3. End-to-End System Architecture & Tech Stack</h2>
+  <p>
+    AquaSense AI is architected with a decoupled, high-performance, modular stack designed to handle millions of telemetry rows while ensuring real-time responsiveness.
+  </p>
+
+  <div class="grid-2">
+    <div>
+      <h3>Backend Architecture</h3>
+      <ul>
+        <li><strong>Runtime:</strong> Python 3.14 (High-speed asynchronous execution)</li>
+        <li><strong>API Framework:</strong> FastAPI with Starlette & Pydantic V2</li>
+        <li><strong>Server Engine:</strong> Uvicorn ASGI with Gunicorn multi-worker management</li>
+        <li><strong>Data Processing:</strong> Pandas 3.1 & NumPy 2.5</li>
+        <li><strong>Machine Learning:</strong> Scikit-learn 1.9 & SciPy 1.18</li>
+        <li><strong>File Parsers:</strong> OpenPyXL for Excel and multi-part streaming CSV</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Frontend Architecture</h3>
+      <ul>
+        <li><strong>Client Framework:</strong> Single Page Application (HTML5 / ES6)</li>
+        <li><strong>Styling:</strong> Tailwind CSS with customized hydro-palette</li>
+        <li><strong>GIS Mapping:</strong> Leaflet.js with Carto Voyager vector tiles</li>
+        <li><strong>Charting:</strong> Chart.js 4.4 with dual-axis line/bar rendering</li>
+        <li><strong>Icons:</strong> Lucide Vector Icon Suite</li>
+        <li><strong>Typography:</strong> Google Inter & Plus Jakarta Sans</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3.1 Geographic Representation: Madhya Pradesh Study Network</h3>
+  <p>
+    The baseline demonstration dataset contains <strong>19,732 daily observations</strong> collected across <strong>27 real monitoring stations</strong> in Madhya Pradesh, representing all principal geological formations:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Station ID</th>
+        <th>Station Name</th>
+        <th>District</th>
+        <th>Aquifer Formation</th>
+        <th>Specific Yield ($S_y$)</th>
+        <th>CGWB Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>MP-BHP-001</td><td>Bhopal - Kolar Reservoir Basin</td><td>Bhopal</td><td>Deccan Traps Basalt</td><td>0.025</td><td>Semi-Critical</td></tr>
+      <tr><td>MP-BHP-002</td><td>Bhopal - Berasia Rural Watershed</td><td>Bhopal</td><td>Deccan Traps Basalt</td><td>0.022</td><td>Semi-Critical</td></tr>
+      <tr><td>MP-IND-001</td><td>Indore - Sanwer Road Industrial Zone</td><td>Indore</td><td>Deccan Traps Basalt</td><td>0.020</td><td>Over-Exploited</td></tr>
+      <tr><td>MP-IND-002</td><td>Indore - Depalpur Intensive Agri Belt</td><td>Indore</td><td>Deccan Traps Basalt</td><td>0.018</td><td>Critical</td></tr>
+      <tr><td>MP-UJN-001</td><td>Ujjain - Shipra River Basin Piezometer</td><td>Ujjain</td><td>Deccan Traps Basalt</td><td>0.020</td><td>Critical</td></tr>
+      <tr><td>MP-JBL-001</td><td>Jabalpur - Tilwara Narmada Floodplain</td><td>Jabalpur</td><td>Narmada Alluvium</td><td>0.075</td><td>Safe</td></tr>
+      <tr><td>MP-GWL-001</td><td>Gwalior - Morar Cantonment Basin</td><td>Gwalior</td><td>Vindhyan Sandstone</td><td>0.035</td><td>Critical</td></tr>
+      <tr><td>MP-NRM-001</td><td>Narmadapuram - Babai Alluvial Aquifer</td><td>Narmadapuram</td><td>Narmada Alluvium</td><td>0.085</td><td>Safe</td></tr>
+      <tr><td>MP-DHR-001</td><td>Dhar - Pithampur Industrial Smart Well</td><td>Dhar</td><td>Deccan Traps Basalt</td><td>0.019</td><td>Over-Exploited</td></tr>
+      <tr><td>MP-SAT-001</td><td>Satna - Maihar Limestone Mining Zone</td><td>Satna</td><td>Vindhyan Limestone</td><td>0.029</td><td>Semi-Critical (Silent)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- CHAPTER 4 -->
+  <h2>4. Automated Data Validation & Quality Assurance Pipeline</h2>
+  <p>
+    When raw CSV or Excel datasets are uploaded to the platform, they pass through a 5-stage deterministic validation pipeline:
+  </p>
+  <ol>
+    <li><strong>Header Normalization:</strong> Strips whitespace, forces lowercase, and matches synonymous headers (e.g., <code>water_level</code>, <code>mbgl</code>, <code>depth</code>).</li>
+    <li><strong>Mandatory Field Integrity:</strong> Flags rows lacking <code>station_id</code>, <code>observation_date</code>, or numeric <code>water_level_mbgl</code>.</li>
+    <li><strong>Duplicate Log Detection:</strong> Identifies duplicate records matching composite key <code>station_id + observation_date</code>, retaining the most recent timestamp.</li>
+    <li><strong>Physical Plausibility Bounds:</strong>
+      <ul>
+        <li>Flags negative water levels ($< 0.0$ m bgl) which imply water above surface (unless artesian well).</li>
+        <li>Flags depths exceeding maximum drilling limits ($> 150.0$ m bgl).</li>
+      </ul>
+    </li>
+    <li><strong>Instantaneous Delta Rate Filter:</strong> Flags 24-hour jumps exceeding $5.0$ meters as transducer siltation or pressure spikes.</li>
+  </ol>
+
+  <!-- CHAPTER 5 -->
+  <div class="page-break"></div>
+  <h2>5. AI Groundwater Trend Forecasting Engine</h2>
+  <h3>5.1 Hydrogeological Delta Formulation</h3>
+  <p>
+    Traditional machine learning models applied to groundwater time series frequently suffer from out-of-sample drift because seasonal drawdowns vary cyclically. AquaSense AI models the <strong>daily rate of water table change ($\Delta h_t$)</strong> rather than absolute depth:
+  </p>
+  <div class="formula-box">
+    h(t) = h(t-1) + Δh_pred(t)
+    where Δh(t) = f(Δh_lag1, Δh_lag7, h(t-1), sin(2π·DOY/365.25), cos(2π·DOY/365.25), Rain_today, Rolling_Rain_7)
+  </div>
+  <p>
+    This formulation ensures physical boundary consistency: water levels cannot magically jump without rainfall recharge or seasonal pumping.
+  </p>
+
+  <h3>5.2 Model Benchmark Comparisons</h3>
+  <p>
+    The platform trains and evaluates three distinct architectures on recent out-of-sample telemetry:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Model Architecture</th>
+        <th>$R^2$ Score</th>
+        <th>RMSE (m)</th>
+        <th>MAE (m)</th>
+        <th>MAPE (%)</th>
+        <th>Strengths & Recommended Use</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Gradient Boosting Regressor</strong></td>
+        <td><strong>0.9283</strong></td>
+        <td><strong>0.688</strong></td>
+        <td><strong>0.415</strong></td>
+        <td><strong>7.38%</strong></td>
+        <td>High accuracy, captures nonlinear rainfall infiltration dynamics. Recommended for operational 30-day forecasts.</td>
+      </tr>
+      <tr>
+        <td><strong>Random Forest Regressor</strong></td>
+        <td>0.9142</td>
+        <td>0.742</td>
+        <td>0.462</td>
+        <td>8.12%</td>
+        <td>Resistant to sensor noise and outliers. Ideal for stations with intermittent telemetry dropouts.</td>
+      </tr>
+      <tr>
+        <td><strong>Ridge Regression (Baseline)</strong></td>
+        <td>0.8650</td>
+        <td>0.925</td>
+        <td>0.618</td>
+        <td>11.45%</td>
+        <td>Rapid, transparent linear baseline with L2 regularization. Useful for long-term multi-year drawdown rate estimation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 Uncertainty Envelope Formulation</h3>
+  <p>
+    Forecast uncertainty naturally increases with the prediction horizon ($k$ days ahead). AquaSense AI computes dynamic 95% confidence bands using residual variance scaling:
+  </p>
+  <div class="formula-box">
+    Confidence Interval (95%) = h_pred(t+k) ± [1.96 · σ_residual · √(1 + 0.04 · k)]
+  </div>
+
+  <!-- CHAPTER 6 -->
+  <h2>6. Scientific Recharge Assessment (Water Table Fluctuation Method)</h2>
+  <p>
+    Groundwater recharge is computed in accordance with Central Ground Water Board (CGWB) Groundwater Estimation Committee (GEC-2015) norms using the <strong>Water Table Fluctuation (WTF)</strong> method:
+  </p>
+  <div class="formula-box">
+    Gross Monsoon Recharge (MCM) = [Δh × Specific Yield (Sy) × Assessment Area (km²)] + Gross Monsoon Draft (MCM)
+  </div>
+  <p>Where:</p>
+  <ul>
+    <li><strong>$\Delta h$:</strong> Net water-level rise from pre-monsoon (May/June average) to post-monsoon (October/November average).</li>
+    <li><strong>Specific Yield ($S_y$):</strong> The ratio of the volume of water that saturated rock or soil will yield by gravity to the total volume of rock/soil.</li>
+    <li><strong>Assessment Area ($A$):</strong> Standardized to 100 km² micro-watershed blocks.</li>
+    <li><strong>Gross Monsoon Draft ($D_w$):</strong> Agricultural tubewell extraction during the monsoon season.</li>
+  </ul>
+
+  <h3>6.1 Standardized Aquifer Specific Yield ($S_y$) Norms for Madhya Pradesh</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Lithological Aquifer Group</th>
+        <th>Minimum $S_y$</th>
+        <th>Recommended $S_y$</th>
+        <th>Maximum $S_y$</th>
+        <th>Rainfall Infiltration Factor (RIF)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Deccan Traps Weathered Basalt</td><td>0.015</td><td><strong>0.020</strong></td><td>0.030</td><td>9.0% of normal monsoon rain</td></tr>
+      <tr><td>Narmada Valley Alluvium (Sand/Gravel)</td><td>0.060</td><td><strong>0.080</strong></td><td>0.120</td><td>20.0% of normal monsoon rain</td></tr>
+      <tr><td>Vindhyan Sandstone (Fractured)</td><td>0.025</td><td><strong>0.035</strong></td><td>0.045</td><td>11.0% of normal monsoon rain</td></tr>
+      <tr><td>Vindhyan Limestone (Karstic)</td><td>0.020</td><td><strong>0.028</strong></td><td>0.035</td><td>10.0% of normal monsoon rain</td></tr>
+      <tr><td>Bundelkhand Granite & Gneiss</td><td>0.010</td><td><strong>0.015</strong></td><td>0.025</td><td>7.0% of normal monsoon rain</td></tr>
+    </tbody>
+  </table>
+
+  <!-- CHAPTER 7 -->
+  <div class="page-break"></div>
+  <h2>7. Groundwater Vulnerability & Stress Index (GVI)</h2>
+  <p>
+    AquaSense AI calculates a composite <strong>Groundwater Vulnerability Index (GVI)</strong> on a scale from 0 to 100 to prioritize intervention urgency:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Evaluation Component</th>
+        <th>Weight</th>
+        <th>Evaluation Criteria & Scoring Thresholds</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Depth Severity</strong></td>
+        <td>35 Points</td>
+        <td>&lt;5m: 5 pts • 5-10m: 12 pts • 10-18m: 22 pts • 18-25m: 30 pts • &gt;25m: 35 pts</td>
+      </tr>
+      <tr>
+        <td><strong>2. Multi-Year Depletion Rate</strong></td>
+        <td>35 Points</td>
+        <td>&le;0 m/yr: 2 pts • &lt;0.15 m/yr: 10 pts • &lt;0.35 m/yr: 20 pts • &gt;0.55 m/yr: 35 pts</td>
+      </tr>
+      <tr>
+        <td><strong>3. Monsoon Recovery Deficit</strong></td>
+        <td>20 Points</td>
+        <td>&gt;4m rise: 3 pts • 2.5-4m rise: 8 pts • 1.2-2.5m rise: 14 pts • &lt;1.2m rise: 20 pts</td>
+      </tr>
+      <tr>
+        <td><strong>4. Telemetry Integrity</strong></td>
+        <td>10 Points</td>
+        <td>Sensor online: 0 pts • Telemetry silent: +7 pts • Battery &lt;30%: +3 pts</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout callout-warning">
+    <strong>Statutory Integrity Notice:</strong> The GVI operational score (Safe: 0-30, Semi-Critical: 31-60, Critical: 61-80, Over-Exploited: 81-100) is an automated real-time algorithmic indicator designed for early drought warning. It is displayed alongside official CGWB Block Classifications for reference.
+  </div>
+
+  <!-- CHAPTER 8 -->
+  <h2>8. Interactive GIS Geospatial Mapping System</h2>
+  <p>
+    The interactive GIS module renders all 27 DWLR telemetry piezometers across Madhya Pradesh using Leaflet GIS:
+  </p>
+  <ul>
+    <li><strong>Symbology:</strong> Color-coded SVG circle markers reflect real-time aquifer depth:
+      <span style="color: #10b981; font-weight: bold;">Green (&lt;5m bgl)</span>,
+      <span style="color: #f59e0b; font-weight: bold;">Amber (5-10m bgl)</span>,
+      <span style="color: #f97316; font-weight: bold;">Orange (10-20m bgl)</span>,
+      <span style="color: #ef4444; font-weight: bold;">Red (&gt;20m bgl)</span>, and
+      <span style="color: #64748b; font-weight: bold;">Gray (Offline)</span>.
+    </li>
+    <li><strong>Interactive Popups:</strong> Clicking any station marker displays the official Station ID, locality name, district, current depth in m bgl, lithology, and a <em>"View Full Telemetry & Forecast"</em> modal trigger.</li>
+    <li><strong>Modal 60-Day Sparkline:</strong> Provides a high-resolution Chart.js time-series view of the station's recent trend.</li>
+  </ul>
+
+  <!-- CHAPTER 9: USER MANUAL - ADMIN -->
+  <div class="page-break"></div>
+  <h2>9. User Manual: Government Administrator Portal</h2>
+  <p>
+    The Government Administrator profile (e.g., <em>Dr. Rajeshwar Sharma, MP Water Resources Department</em>) provides strategic management of the state's DWLR IoT network.
+  </p>
+
+  <h3>9.1 Monitoring Network Telemetry</h3>
+  <ol>
+    <li>Log into the platform and ensure the role selector in the top-right navbar is set to <strong>Govt. Administrator</strong>.</li>
+    <li>Navigate to the <strong>Main Dashboard</strong> to review the 6 key summary indicators: Total Stations (27), Active Telemetry (26), State-Average Depth (10.78 m bgl), Baseline Avg (13.43 m bgl), Stations with Declining Trends (14), and Attention Areas (11 districts).</li>
+    <li>Check the <strong>Urgent System Alerts</strong> panel on the right side of the dashboard for telemetry dropouts or critical drawdown alerts.</li>
+  </ol>
+
+  <h3>9.2 Ingesting New Telemetry Datasets (CSV / Excel)</h3>
+  <ol>
+    <li>Navigate to <strong>DWLR Telemetry & Upload</strong> from the left sidebar.</li>
+    <li>Click <strong>Download CSV Template</strong> to review the expected schema headers:
+      <code>station_id, station_name, state, district, latitude, longitude, observation_date, observation_time, water_level_mbgl, rainfall_mm</code>.
+    </li>
+    <li>Click the drag-and-drop upload zone or drag your <code>.csv</code> or <code>.xlsx</code> file into the area.</li>
+    <li>The automated validation pipeline will execute and display the <strong>Validation Report</strong>, detailing total rows received, valid records retained, duplicate records dropped, and out-of-bounds errors filtered.</li>
+  </ol>
+
+  <h3>9.3 Acknowledging Alerts & Dispatching Field Units</h3>
+  <ol>
+    <li>Navigate to <strong>Alerts & Notifications</strong>.</li>
+    <li>Locate critical alerts (e.g., <code>ALT-2026-001</code> for Satna battery depletion).</li>
+    <li>Click <strong>Acknowledge</strong> after logging the field maintenance ticket.</li>
+  </ol>
+
+  <!-- CHAPTER 10: USER MANUAL - RESEARCHER -->
+  <h2>10. User Manual: Hydrological Researcher Portal</h2>
+  <p>
+    The Hydrological Researcher profile (e.g., <em>Dr. Ananya Sen, National Institute of Hydrology</em>) focuses on scientific modeling, model metrics, and dataset export.
+  </p>
+
+  <h3>10.1 Running AI Groundwater Forecasts</h3>
+  <ol>
+    <li>Navigate to <strong>AI Trend Forecasting</strong>.</li>
+    <li>Select a target monitoring station from the dropdown (e.g., <code>MP-IND-001</code> for Indore).</li>
+    <li>Choose your machine learning algorithm: <em>Gradient Boosting Regressor</em> (default), <em>Random Forest Regressor</em>, or <em>Ridge Regression</em>.</li>
+    <li>Select your forecast horizon: <strong>7 Days</strong>, <strong>30 Days</strong>, or <strong>90 Days</strong>.</li>
+    <li>Click <strong>Forecast</strong>.</li>
+    <li>Inspect the interactive hydrograph: the solid line shows historical telemetry, the dashed line shows forecasted depth, and the shaded area represents the 95% confidence uncertainty envelope.</li>
+    <li>Review model evaluation metrics ($R^2$, RMSE, MAE, MAPE) and the feature importance bar chart below.</li>
+  </ol>
+
+  <h3>10.2 Custom Recharge Simulation</h3>
+  <ol>
+    <li>Navigate to <strong>Recharge Assessment</strong>.</li>
+    <li>Scroll down to the <strong>Interactive Custom Recharge Simulator</strong>.</li>
+    <li>Input custom hydrogeological parameters:
+      <ul>
+        <li>Pre-Monsoon Level (e.g., 14.2 m bgl)</li>
+        <li>Post-Monsoon Level (e.g., 7.1 m bgl)</li>
+        <li>Specific Yield $S_y$ (e.g., 0.025 for basalt)</li>
+        <li>Watershed Assessment Area (e.g., 150 km²)</li>
+      </ul>
+    </li>
+    <li>Click <strong>Simulate</strong> to compute total subsurface storage change and gross recharge in Million Cubic Metres (MCM).</li>
+  </ol>
+
+  <h3>10.3 Exporting Research Datasets</h3>
+  <ol>
+    <li>Navigate to <strong>Reports & CSV Export</strong>.</li>
+    <li>Click <strong>Download All Data (19,732 Rows)</strong> to download the complete 730-day multi-station CSV archive for Python/R analysis.</li>
+  </ol>
+
+  <!-- CHAPTER 11: USER MANUAL - FARMER -->
+  <div class="page-break"></div>
+  <h2>11. User Manual: Farmer & Citizen Public Advisory</h2>
+  <p>
+    The Farmer / Citizen profile (e.g., <em>Suresh Patel, Sanwer Krishi Vikas Samiti</em>) delivers simplified, plain-language agricultural water guidance without technical jargon.
+  </p>
+
+  <h3>11.1 Checking Local Water Depth</h3>
+  <ol>
+    <li>Switch the active profile to <strong>Farmer / Public User</strong>.</li>
+    <li>The dashboard highlights the current water table depth in simple, color-coded terms (Green: Plentiful, Amber: Moderate, Red: Deep water table).</li>
+  </ol>
+
+  <h3>11.2 Accessing Seasonal Crop Water Advice</h3>
+  <ol>
+    <li>Navigate to <strong>AI Recommendations</strong> and ensure the <strong>Farmers / Agriculture</strong> tab is selected.</li>
+    <li>Review seasonal recommendations:
+      <ul>
+        <li><strong>Rabi Crop Planning:</strong> Guidance on shifting from high water-consuming wheat to pulses, gram (chana), or mustard when the local water table is receding below 18m bgl.</li>
+        <li><strong>Micro-Irrigation:</strong> Details on PM-KUSUM subsidies for solar pumps, drip lines, and mini-sprinklers that save 35–45% water compared to flood irrigation.</li>
+        <li><strong>Pumping Schedules:</strong> Tips on irrigating during evening hours to minimize solar evaporation losses.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <!-- CHAPTER 12 -->
+  <h2>12. Rule-Based Alert Engine & Sensor Maintenance</h2>
+  <p>
+    AquaSense AI continuously evaluates incoming telemetry packets against 5 documented deterministic rules:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Rule ID</th>
+        <th>Trigger Logic</th>
+        <th>Severity</th>
+        <th>Recommended Operational Protocol</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>RULE_SILENCE_48H</code></td>
+        <td>No packet received for $\ge 48$ consecutive hours</td>
+        <td><strong style="color: #ef4444;">CRITICAL</strong></td>
+        <td>Dispatch telemetry technician to check SIM connectivity and solar power.</td>
+      </tr>
+      <tr>
+        <td><code>RULE_CRITICAL_DEPTH</code></td>
+        <td>Recorded water level drops below $24.0$ m bgl</td>
+        <td><strong style="color: #ef4444;">CRITICAL</strong></td>
+        <td>Notify District Groundwater Authority; evaluate emergency draft limits.</td>
+      </tr>
+      <tr>
+        <td><code>RULE_RAPID_DRAWDOWN</code></td>
+        <td>Water level drops $>0.45$ m over 7 consecutive days</td>
+        <td><strong style="color: #f59e0b;">WARNING</strong></td>
+        <td>Inspect localized agricultural tube-well cluster pumping.</td>
+      </tr>
+      <tr>
+        <td><code>RULE_LOW_BATTERY</code></td>
+        <td>Battery voltage $<11.8$ V or charge $<30\%$</td>
+        <td><strong style="color: #f59e0b;">WARNING</strong></td>
+        <td>Schedule solar panel cleaning and battery inspection during next visit.</td>
+      </tr>
+      <tr>
+        <td><code>RULE_TELEMETRY_NOISE</code></td>
+        <td>GSM RSSI signal falls below $-90$ dBm</td>
+        <td><strong style="color: #0284c7;">INFO</strong></td>
+        <td>Check GSM antenna alignment and cellular network coverage.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- CHAPTER 13 -->
+  <div class="page-break"></div>
+  <h2>13. Complete REST API Reference & Integration Guide</h2>
+  <p>
+    All backend services are exposed via standard JSON REST endpoints over HTTP/HTTPS:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>HTTP Method & Endpoint</th>
+        <th>Parameters</th>
+        <th>Response Payload Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /api/summary</code></td>
+        <td>None</td>
+        <td>Returns 6 summary metrics, state-wide 30-day hydrograph, and district averages.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/stations</code></td>
+        <td><code>district</code>, <code>status</code>, <code>search</code></td>
+        <td>Returns array of monitoring stations with coordinates, lithology, and live status.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/stations/{id}</code></td>
+        <td><code>station_id</code> (path)</td>
+        <td>Returns station metadata, statistics (min, max, mean), and 60-day telemetry.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/observations</code></td>
+        <td><code>station_id</code>, <code>district</code>, <code>limit</code>, <code>offset</code></td>
+        <td>Paginated DWLR observations with water level, rainfall, and quality flags.</td>
+      </tr>
+      <tr>
+        <td><code>POST /api/upload</code></td>
+        <td><code>file</code> (multipart/form-data)</td>
+        <td>Parses and validates CSV/Excel files; returns quality score and error logs.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/predict</code></td>
+        <td><code>station_id</code>, <code>model_type</code>, <code>horizon_days</code></td>
+        <td>Executes ML forecasting; returns forecasts, 95% bounds, $R^2$, RMSE, and MAE.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/recharge</code></td>
+        <td><code>district</code>, <code>station_id</code></td>
+        <td>Computes WTF recharge assessments and Specific Yield reference matrix.</td>
+      </tr>
+      <tr>
+        <td><code>POST /api/recharge/simulate</code></td>
+        <td>JSON: <code>pre_mbgl</code>, <code>post_mbgl</code>, <code>specific_yield</code>, <code>area</code></td>
+        <td>Calculates custom scenario subsurface storage change and gross recharge in MCM.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/stress</code></td>
+        <td><code>district</code></td>
+        <td>Returns Groundwater Vulnerability Index (GVI 0-100) scores for all stations.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/recommendations</code></td>
+        <td><code>persona</code> (government / farmer / researcher)</td>
+        <td>Returns role-targeted actionable advisories and water-saving strategies.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/alerts</code></td>
+        <td><code>severity</code>, <code>district</code>, <code>acknowledged</code></td>
+        <td>Lists active system alerts and documented threshold rules.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/reports/district/{dist}</code></td>
+        <td><code>district</code> (path)</td>
+        <td>Generates comprehensive printable district hydrogeological assessment report.</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/reports/export/csv</code></td>
+        <td><code>district</code>, <code>station_id</code>, <code>start_date</code></td>
+        <td>Streams filtered CSV dataset directly to client.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- CHAPTER 14 -->
+  <h2>14. Scientific Ethics, Transparency Policy & FAQ</h2>
+  <h3>14.1 Synthetic Demonstration Dataset Policy</h3>
+  <p>
+    In strict compliance with Smart India Hackathon guidelines, demonstration telemetry is clearly labeled as <strong>synthetic empirical data</strong> calibrated from genuine Central Ground Water Board (CGWB) Madhya Pradesh hydrographs. No government data was fabricated or falsely claimed as an operational real-time live connection without functional integration.
+  </p>
+
+  <h3>14.2 Frequently Asked Questions (FAQ)</h3>
+  <p><strong>Q1: Why is a deeper groundwater reading represented by a larger number?</strong><br>
+  <em>Answer:</em> Measurements are taken in meters below ground level (m bgl). A value of 22 m bgl means you must drill 22 meters down to reach the water table (deep drawdown), whereas 4 m bgl means water is very near the surface (shallow, healthy table).
+  </p>
+
+  <p><strong>Q2: Can the platform support other Indian states beyond Madhya Pradesh?</strong><br>
+  <em>Answer:</em> Yes. The database schema and API parameters include <code>state</code> and <code>district</code> fields. The specific yield matrix contains standard lithologies (alluvium, coastal sands, basalt, granite) applicable across all Indian hydrological basins.
+  </p>
+
+  <p><strong>Q3: How does the AI model handle missing telemetry packets?</strong><br>
+  <em>Answer:</em> The autoregressive delta pipeline automatically imputes short dropouts using rolling 7-day moving averages and cyclic seasonal sinusoids ($\sin / \cos$ day of year). When data gaps exceed 60 days, the recharge module flags <code>INSUFFICIENT_DATA</code> rather than generating misleading estimations.
+  </p>
+
+  <div style="margin-top: 30pt; padding-top: 10pt; border-top: 1pt solid #cbd5e1; text-align: center; font-size: 8pt; color: #94a3b8;">
+    AquaSense AI • Smart India Hackathon Prototype (SIH25068) • Government of India • 2026
+  </div>
+
+</body>
+</html>

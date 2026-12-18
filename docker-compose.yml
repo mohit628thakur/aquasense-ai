@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  aquasense-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aquasense-platform
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    restart: unless-stopped
+    volumes:
+      - ./backend/data:/app/backend/data
