@@ -7,7 +7,7 @@ DWLR-MP-HBD-09,Hoshangabad Narmada DWLR,Hoshangabad,9.30,2026-12-02T08:00:00Z,RE
 DWLR-MP-HBD-09,Hoshangabad Narmada DWLR,Hoshangabad,9.12,2026-12-03T08:00:00Z,REAL
 `;
 
-export default function UploadDataView({ onUploadSuccess, token }) {
+export default function UploadDataView({ onUploadSuccess, token, liveTick = 0 }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null);
@@ -46,7 +46,7 @@ export default function UploadDataView({ onUploadSuccess, token }) {
 
   useEffect(() => {
     fetchDatabaseInfo(activeTable, dbSearch);
-  }, [activeTable, fetchDatabaseInfo]);
+  }, [activeTable, fetchDatabaseInfo, liveTick]);
 
   const handleExportTable = async (tableName) => {
     try {

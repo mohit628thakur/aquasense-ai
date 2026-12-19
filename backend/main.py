@@ -602,11 +602,34 @@ def mobile_simulator_page() -> str:
       }
     });
 
+    let sliderSendTimer = null;
+    let inputSendTimer = null;
+
+    async function sendCurrentDepth(d) {
+      if (Number.isNaN(d) || d < 0 || d > 500) return;
+      try {
+        const data = await transmitReading(stationSel.value, d);
+        statusMsg.className = 'msg ok';
+        statusMsg.textContent = `Live synced ${data.reading.depth_m_bgl} m bgl (${data.reading.trend}) to ${data.reading.station_name}`;
+      } catch (e) {
+        statusMsg.className = 'msg err';
+        statusMsg.textContent = e.message;
+      }
+    }
+
     depthSlider.addEventListener('input', () => {
       const d = parseFloat(depthSlider.value);
       depthInput.value = d.toFixed(2);
       const st = stations.find(s => s.station_id === stationSel.value);
       updateWellVisual(d, st?.trend || 'STABLE', st?.station_name || '');
+      clearTimeout(sliderSendTimer);
+      sliderSendTimer = setTimeout(() => sendCurrentDepth(d), 350);
+    });
+
+    depthSlider.addEventListener('change', () => {
+      clearTimeout(sliderSendTimer);
+      const d = parseFloat(depthSlider.value);
+      sendCurrentDepth(d);
     });
 
     depthInput.addEventListener('input', () => {
@@ -615,7 +638,15 @@ def mobile_simulator_page() -> str:
         depthSlider.value = Math.max(1, Math.min(45, d));
         const st = stations.find(s => s.station_id === stationSel.value);
         updateWellVisual(d, st?.trend || 'STABLE', st?.station_name || '');
+        clearTimeout(inputSendTimer);
+        inputSendTimer = setTimeout(() => sendCurrentDepth(d), 500);
       }
+    });
+
+    depthInput.addEventListener('change', () => {
+      clearTimeout(inputSendTimer);
+      const d = parseFloat(depthInput.value);
+      sendCurrentDepth(d);
     });
 
     async function transmitReading(stationId, depth) {

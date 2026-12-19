@@ -257,7 +257,7 @@ export default function App() {
 
       ws.onclose = () => {
         if (!closedByUser) {
-          reconnectTimer = setTimeout(connectWs, 3000);
+          reconnectTimer = setTimeout(connectWs, 1500);
         }
       };
     };
@@ -554,6 +554,7 @@ export default function App() {
         {activeTab === 'upload' && isAdmin && (
           <UploadDataView
             token={token}
+            liveTick={liveTick}
             onUploadSuccess={() => {
               fetchInitialData();
               setLiveTick((t) => t + 1);
