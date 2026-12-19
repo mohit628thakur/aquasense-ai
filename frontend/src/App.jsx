@@ -188,6 +188,72 @@ export default function App() {
     if (!currentUser) return;
     let closedByUser = false;
     let reconnectTimer = null;
+    let keepaliveTimer = null;
+    let pollTimer = null;
+    const liveChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('aquasense_live') : null;
+
+    const handleLiveMessage = (msg) => {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'status_update' && msg.status) {
+        setStatus(msg.status);
+      } else if (msg.type === 'new_reading') {
+        if (msg.status) setStatus(msg.status);
+        if (msg.reading) {
+          setReadings((prev) => {
+            const filtered = prev.filter((r) => r.id !== msg.reading.id);
+            return [msg.reading, ...filtered].slice(0, 100);
+          });
+        }
+        if (msg.station) {
+          setStations((prev) => {
+            const exists = prev.some((s) => s.station_id === msg.station.station_id);
+            if (exists) {
+              return prev.map((s) =>
+                s.station_id === msg.station.station_id ? msg.station : s
+              );
+            }
+            return [...prev, msg.station];
+          });
+        }
+        const pushPopup = (popup) => {
+          const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          setDeclinePopups((prev) => [{ id, ...popup }, ...prev].slice(0, 4));
+          playAlertChime();
+          setTimeout(() => {
+            setDeclinePopups((prev) => prev.filter((p) => p.id !== id));
+          }, 10000);
+        };
+        if (msg.sudden_decline) {
+          pushPopup({ kind: 'decline', ...msg.sudden_decline });
+        }
+        if (msg.threshold_breach) {
+          pushPopup({ kind: 'threshold', ...msg.threshold_breach });
+        }
+        setLiveTick((t) => t + 1);
+      } else if (msg.type === 'station_updated' && msg.station) {
+        if (msg.status) setStatus(msg.status);
+        setStations((prev) => {
+          const exists = prev.some((s) => s.station_id === msg.station.station_id);
+          if (exists) {
+            return prev.map((s) => (s.station_id === msg.station.station_id ? msg.station : s));
+          }
+          return [...prev, msg.station].sort((a, b) => a.station_id.localeCompare(b.station_id));
+        });
+        setLiveTick((t) => t + 1);
+      } else if (msg.type === 'station_deleted' && msg.station_id) {
+        if (msg.status) setStatus(msg.status);
+        setStations((prev) => prev.filter((s) => s.station_id !== msg.station_id));
+        setReadings((prev) => prev.filter((r) => r.station_id !== msg.station_id));
+        setLiveTick((t) => t + 1);
+      } else if (msg.type === 'bulk_upload') {
+        fetchInitialData();
+        setLiveTick((t) => t + 1);
+      }
+    };
+
+    if (liveChannel) {
+      liveChannel.onmessage = (event) => handleLiveMessage(event.data);
+    }
 
     const connectWs = () => {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -195,67 +261,25 @@ export default function App() {
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
+      ws.onopen = () => {
+        if (keepaliveTimer) clearInterval(keepaliveTimer);
+        keepaliveTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'ping' }));
+          }
+        }, 25000);
+      };
+
       ws.onmessage = (event) => {
         try {
-          const msg = JSON.parse(event.data);
-          if (msg.type === 'status_update' && msg.status) {
-            setStatus(msg.status);
-          } else if (msg.type === 'new_reading') {
-            if (msg.status) setStatus(msg.status);
-            if (msg.reading) {
-              setReadings((prev) => [msg.reading, ...prev].slice(0, 100));
-            }
-            if (msg.station) {
-              setStations((prev) => {
-                const exists = prev.some((s) => s.station_id === msg.station.station_id);
-                if (exists) {
-                  return prev.map((s) =>
-                    s.station_id === msg.station.station_id ? msg.station : s
-                  );
-                }
-                return [...prev, msg.station];
-              });
-            }
-            const pushPopup = (popup) => {
-              const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-              setDeclinePopups((prev) => [{ id, ...popup }, ...prev].slice(0, 4));
-              playAlertChime();
-              setTimeout(() => {
-                setDeclinePopups((prev) => prev.filter((p) => p.id !== id));
-              }, 10000);
-            };
-            if (msg.sudden_decline) {
-              pushPopup({ kind: 'decline', ...msg.sudden_decline });
-            }
-            if (msg.threshold_breach) {
-              pushPopup({ kind: 'threshold', ...msg.threshold_breach });
-            }
-            setLiveTick((t) => t + 1);
-          } else if (msg.type === 'station_updated' && msg.station) {
-            if (msg.status) setStatus(msg.status);
-            setStations((prev) => {
-              const exists = prev.some((s) => s.station_id === msg.station.station_id);
-              if (exists) {
-                return prev.map((s) => (s.station_id === msg.station.station_id ? msg.station : s));
-              }
-              return [...prev, msg.station].sort((a, b) => a.station_id.localeCompare(b.station_id));
-            });
-            setLiveTick((t) => t + 1);
-          } else if (msg.type === 'station_deleted' && msg.station_id) {
-            if (msg.status) setStatus(msg.status);
-            setStations((prev) => prev.filter((s) => s.station_id !== msg.station_id));
-            setReadings((prev) => prev.filter((r) => r.station_id !== msg.station_id));
-            setLiveTick((t) => t + 1);
-          } else if (msg.type === 'bulk_upload') {
-            fetchInitialData();
-            setLiveTick((t) => t + 1);
-          }
+          handleLiveMessage(JSON.parse(event.data));
         } catch (err) {
           console.error('WebSocket message error:', err);
         }
       };
 
       ws.onclose = () => {
+        if (keepaliveTimer) clearInterval(keepaliveTimer);
         if (!closedByUser) {
           reconnectTimer = setTimeout(connectWs, 1500);
         }
@@ -263,9 +287,34 @@ export default function App() {
     };
 
     connectWs();
+
+    const onTabActive = () => {
+      if (document.visibilityState === 'visible') {
+        fetchInitialData();
+        setLiveTick((t) => t + 1);
+        if (!wsRef.current || wsRef.current.readyState > WebSocket.OPEN) {
+          connectWs();
+        }
+      }
+    };
+
+    window.addEventListener('focus', onTabActive);
+    document.addEventListener('visibilitychange', onTabActive);
+
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchInitialData();
+      }
+    }, 4000);
+
     return () => {
       closedByUser = true;
+      window.removeEventListener('focus', onTabActive);
+      document.removeEventListener('visibilitychange', onTabActive);
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (keepaliveTimer) clearInterval(keepaliveTimer);
+      if (pollTimer) clearInterval(pollTimer);
+      if (liveChannel) liveChannel.close();
       if (wsRef.current) wsRef.current.close();
     };
   }, [currentUser, fetchInitialData]);

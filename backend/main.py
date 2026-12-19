@@ -649,6 +649,8 @@ def mobile_simulator_page() -> str:
       sendCurrentDepth(d);
     });
 
+    const liveChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('aquasense_live') : null;
+
     async function transmitReading(stationId, depth) {
       flashTelemetry();
       const res = await fetch('/api/readings', {
@@ -662,6 +664,16 @@ def mobile_simulator_page() -> str:
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Failed to send');
+      if (liveChannel) {
+        liveChannel.postMessage({
+          type: 'new_reading',
+          reading: data.reading,
+          station: data.station,
+          status: data.status,
+          sudden_decline: data.sudden_decline || null,
+          threshold_breach: data.threshold_breach || null,
+        });
+      }
       const idx = stations.findIndex(s => s.station_id === stationId);
       if (idx >= 0 && data.station) stations[idx] = data.station;
       renderStations(stationId);
