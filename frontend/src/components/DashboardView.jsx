@@ -95,9 +95,9 @@ export default function DashboardView({ status, stations, readings, onNavigate }
   }, [readings, chartStationId, chartLimit, trendFilter]);
 
   const simulatorUrl =
-    typeof window !== 'undefined'
+    typeof window !== 'undefined' && window.location.port === '5173'
       ? `${window.location.protocol}//${window.location.hostname}:8000/simulator`
-      : 'http://localhost:8000/simulator';
+      : '/simulator';
 
   const handleFocusStation = (stationId) => {
     setChartStationId((prev) => (prev === stationId ? 'ALL_LATEST' : stationId));
