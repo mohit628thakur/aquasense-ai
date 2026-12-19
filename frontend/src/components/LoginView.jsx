@@ -52,16 +52,57 @@ export default function LoginView({ onAuthSuccess }) {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-      }}
-    >
-      <div className="card" style={{ width: '100%', maxWidth: '440px', padding: '1.75rem' }}>
+    <div className="login-motion-page">
+      <div className="login-orb login-orb-1" aria-hidden="true" />
+      <div className="login-orb login-orb-2" aria-hidden="true" />
+      <div className="login-orb login-orb-3" aria-hidden="true" />
+
+      <div className="login-bubbles" aria-hidden="true">
+        {[
+          { left: '8%', size: 12, dur: '13s', delay: '0s' },
+          { left: '19%', size: 18, dur: '16s', delay: '-4s' },
+          { left: '34%', size: 10, dur: '11s', delay: '-7s' },
+          { left: '52%', size: 16, dur: '15s', delay: '-2s' },
+          { left: '68%', size: 14, dur: '12s', delay: '-6s' },
+          { left: '81%', size: 20, dur: '18s', delay: '-9s' },
+          { left: '92%', size: 11, dur: '14s', delay: '-3s' },
+        ].map((b, i) => (
+          <span
+            key={i}
+            className="login-bubble"
+            style={{
+              left: b.left,
+              width: `${b.size}px`,
+              height: `${b.size}px`,
+              animationDuration: b.dur,
+              animationDelay: b.delay,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="login-waves" aria-hidden="true">
+        <svg className="login-wave-svg login-wave-1" viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <path
+            fill="rgba(14, 165, 233, 0.14)"
+            d="M0,96 C180,150 360,42 540,96 C720,150 900,42 1080,96 C1260,150 1350,118 1440,96 L1440,210 L0,210 Z"
+          />
+        </svg>
+        <svg className="login-wave-svg login-wave-2" viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <path
+            fill="rgba(6, 182, 212, 0.17)"
+            d="M0,124 C200,72 400,174 600,124 C800,72 1000,174 1200,124 C1320,96 1380,112 1440,124 L1440,210 L0,210 Z"
+          />
+        </svg>
+        <svg className="login-wave-svg login-wave-3" viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <path
+            fill="rgba(2, 132, 199, 0.20)"
+            d="M0,148 C180,184 360,112 540,148 C720,184 900,112 1080,148 C1260,184 1350,162 1440,148 L1440,210 L0,210 Z"
+          />
+        </svg>
+      </div>
+
+      <div className="card login-glass-card">
         <div className="brand" style={{ marginBottom: '1.25rem' }}>
           <div className="brand-icon">
             <Droplets size={22} />
