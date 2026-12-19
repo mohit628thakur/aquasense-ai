@@ -53,6 +53,7 @@ export default function LoginView({ onAuthSuccess }) {
 
   return (
     <div className="login-motion-page">
+      <div className="login-bg-image" aria-hidden="true" />
       <div className="login-orb login-orb-1" aria-hidden="true" />
       <div className="login-orb login-orb-2" aria-hidden="true" />
       <div className="login-orb login-orb-3" aria-hidden="true" />

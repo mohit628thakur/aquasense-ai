@@ -835,6 +835,27 @@ tr.selected-row td {
   background: linear-gradient(155deg, #f0f9ff 0%, #e0f2fe 45%, #cffafe 100%);
 }
 
+.login-bg-image {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  background-image: url('/login-bg.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+  animation: loginBgKenBurns 22s ease-in-out infinite alternate;
+}
+
+@keyframes loginBgKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.045) translate3d(-1.2%, -0.8%, 0); }
+  100% { transform: scale(1.07) translate3d(1.2%, -1.4%, 0); }
+}
+
 .login-orb {
   position: absolute;
   border-radius: 9999px;
@@ -973,6 +994,7 @@ tr.selected-row td {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .login-bg-image,
   .login-orb,
   .login-wave-svg,
   .login-bubble {
